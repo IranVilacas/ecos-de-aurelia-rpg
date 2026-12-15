@@ -1,0 +1,58 @@
+name: Android Preview APK
+
+# Build interno (preview) do APK Android.
+# Assinatura de debug apenas para distribuicao interna/testes.
+# Nao publica em loja e nao guarda nenhuma chave no repositorio.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build preview APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare placeholder assets if missing
+        run: |
+          mkdir -p assets
+          for f in icon.png adaptive-icon.png splash.png favicon.png; do
+            if [ ! -f "assets/$f" ]; then
+              python3 -c "import struct,zlib,sys; w=h=1024; raw=b''.join(bytes([0])+bytes([11,16,38,255])*w for _ in range(h)); chunk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); png=bytes([137,80,78,71,13,10,26,10])+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''); open(sys.argv[1],'wb').write(png)" "assets/$f"
+            fi
+          done
+      - name: Expo prebuild (Android)
+        run: npx expo prebuild --platform android --no-install
+      - name: Build release APK (internal preview, debug signing)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/ecos-de-aurelia-rpg-preview.apk
+          ls -lh dist/
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecos-de-aurelia-rpg-preview-apk
+          path: dist/ecos-de-aurelia-rpg-preview.apk
+          if-no-files-found: error
+          retention-days: 30
