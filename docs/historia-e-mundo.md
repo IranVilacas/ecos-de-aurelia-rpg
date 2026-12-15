@@ -6,3 +6,7 @@
 - **Caverna do Eco Fundo:** onde repousa um fragmento do Coração.
 - **Torre do Guardião Cinzento:** cobra o preço das memórias.
 - **Capítulo 2 (futuro):** a Chave do Sino, a guerra lembrada e quem a começou.
+- **Porto das Marés Mortas:** navios voltaram sem tripulação; Capitã Lume guarda a Carta da Maré.
+- **Arquivo Submerso:** a guerra foi arquivada, não vencida; o Registro prova quem deu a primeira ordem.
+- **Salão dos Nomes:** ler a verdade ou selar o salão — escolha com reputação/ouro.
+- **Farol do Último Nome:** o Almirante Sem Nome acendeu a guerra e pagou com o próprio nome.

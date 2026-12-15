@@ -36,3 +36,16 @@ npm run build:preview:ios
 Builds internos via EAS. iOS/TestFlight exige conta Apple Developer.
 
 Arte, nomes, história e código originais deste projeto. Sem afiliação com franquias existentes.
+
+## Capítulo 2 — A Chave do Sino
+Após derrotar o Guardião Cinzento, volte a Mira para abrir o Capítulo 2:
+- 4 cenários novos: Porto das Marés Mortas, Arquivo Submerso, Salão dos Nomes e Farol do Último Nome
+- 5 missões novas, escolha moral no Salão dos Nomes e chefe final Almirante Sem Nome
+- Itens novos: Poção do Eco, Lâmina da Maré Morta, Manto do Arquivo e Selo do Último Nome
+- Saves do Capítulo 1 são migrados automaticamente
+
+## Capítulo 3 — O Coração Inteiro (final da campanha)
+Após o Almirante, volte a Mira para a décima quarta badalada:
+- Capital Adormecida, Jardim das Horas e Coração de Aurélia
+- Chefe final Rainha do Esquecimento e dois finais conforme sua escolha no Salão dos Nomes
+- Campanha completa: 3 capítulos, 12 cenários, 14 missões, save migrado automaticamente

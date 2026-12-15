@@ -1,8 +1,8 @@
 # Checklist Play Store + App Store (sem publicar/pagar ainda)
 ## Pronto
-- [x] Pacote/bundle: br.com.ecosdeaurelia.rpg, versão 1.0.0 (1)
+- [x] Pacote/bundle: br.com.ecosdeaurelia.rpg, versão 2.0.0 (3), campanha completa 3 capítulos
 - [x] EAS production: Android AAB, iOS build de loja, submit em rascunho interno
-- [x] Ícone, feature graphic e 5 screenshots Android + 5 iPhone (conceito; recapturar telas reais antes do envio final)
+- [x] Ícone, feature graphic e 5 screenshots Android + 5 iPhone (conceito; recapturar telas reais dos 3 capítulos antes do envio final)
 - [x] Listing, privacidade, termos, classificação e data safety rascunhados
 - [x] Sem permissões Android, sem tracking, sem coleta de dados
 ## Precisa do Iran / contas
