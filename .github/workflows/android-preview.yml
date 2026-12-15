@@ -34,7 +34,7 @@ jobs:
       - name: Prepare placeholder assets if missing
         run: |
           mkdir -p assets
-          for f in icon.png adaptive-icon.png splash.png favicon.png; do
+          for f in icon.png adaptive-icon.png android-icon-foreground.png splash.png splash-icon.png favicon.png; do
             if [ ! -f "assets/$f" ]; then
               python3 -c "import struct,zlib,sys; w=h=1024; raw=b''.join(bytes([0])+bytes([11,16,38,255])*w for _ in range(h)); chunk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); png=bytes([137,80,78,71,13,10,26,10])+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''); open(sys.argv[1],'wb').write(png)" "assets/$f"
             fi
