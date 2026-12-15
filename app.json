@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "Ecos de Aurélia",
+    "slug": "ecos-de-aurelia-rpg",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "ecosdeaurelia",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0b1026"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.ecosdeaurelia.rpg",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          }
+        ]
+      }
+    },
+    "android": {
+      "package": "br.com.ecosdeaurelia.rpg",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b1026"
+      },
+      "versionCode": 1,
+      "permissions": []
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "name": "Ecos de Aurélia",
+      "shortName": "Aurélia RPG",
+      "lang": "pt-BR",
+      "themeColor": "#0b1026",
+      "backgroundColor": "#0b1026",
+      "display": "standalone",
+      "description": "RPG original de fantasia: capítulo 1 jogável com batalhas, missões, escolhas e inventário."
+    },
+    "plugins": [
+      "expo-asset"
+    ],
+    "owner": "iranvilacasvrs-team",
+    "description": "RPG original de fantasia: capítulo 1 com batalhas, missões, escolhas, inventário e save local."
+  }
+}
