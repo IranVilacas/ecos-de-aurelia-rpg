@@ -1,58 +1,146 @@
 name: Android Preview APK
 
-# Build interno (preview) do APK Android.
-# Assinatura de debug apenas para distribuicao interna/testes.
-# Nao publica em loja e nao guarda nenhuma chave no repositorio.
+# Build preview do APK Android e publicacao direta em GitHub Release.
+# O APK fica como asset da Release (link direto .apk), sem precisar
+# baixar o artefato interno do Actions.
+# Assinatura preview/debug apenas para testes/sideload; nao publica em loja
+# e nao guarda nenhuma chave no repositorio.
+# Execucao somente manual (workflow_dispatch).
+
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-preview-release
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Build preview APK
+    name: Build e publicar preview APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
+      PREVIEW_VERSION_CODE: "4"
+      EXPECTED_PACKAGE: br.com.ecosdeaurelia.rpg
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Fixar versionCode preview e conferir pacote
+        run: |
+          node -e "const fs=require('fs');const j=JSON.parse(fs.readFileSync('app.json','utf8'));j.expo.android.versionCode=Number(process.env.PREVIEW_VERSION_CODE);fs.writeFileSync('app.json',JSON.stringify(j,null,2)+'\n');console.log('package='+j.expo.android.package+' version='+j.expo.version+' versionCode='+j.expo.android.versionCode);if(j.expo.android.package!==process.env.EXPECTED_PACKAGE){throw new Error('Pacote inesperado: '+j.expo.android.package)}"
+
       - name: Prepare placeholder assets if missing
         run: |
           mkdir -p assets
-          for f in icon.png adaptive-icon.png android-icon-foreground.png splash.png splash-icon.png favicon.png; do
+          for f in icon.png adaptive-icon.png android-icon-foreground.png splash-icon.png favicon.png; do
             if [ ! -f "assets/$f" ]; then
-              python3 -c "import struct,zlib,sys; w=h=1024; raw=b''.join(bytes([0])+bytes([11,16,38,255])*w for _ in range(h)); chunk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); png=bytes([137,80,78,71,13,10,26,10])+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''); open(sys.argv[1],'wb').write(png)" "assets/$f"
+              python3 -c "import struct,zlib,sys; w=h=1024; raw=b''.join(b'\x00'+bytes([24,18,36,255])*w for _ in range(h)); comp=zlib.compress(raw); chunk=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',comp)+chunk(b'IEND',b''); open(sys.argv[1],'wb').write(png)" "assets/$f"
             fi
           done
-      - name: Expo prebuild (Android)
-        run: npx expo prebuild --platform android --no-install
-      - name: Build release APK (internal preview, debug signing)
+          ls -la assets
+
+      - name: Expo prebuild (android)
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build release APK (Gradle)
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
-      - name: Collect APK
         run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Validar APK com apksigner, pacote e versionCode
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK_SRC"
+          VERSION="$(node -p "require('./app.json').expo.version")"
+          APK_NAME="Ecos-de-Aurelia-preview-v${VERSION}-code${PREVIEW_VERSION_CODE}.apk"
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk dist/ecos-de-aurelia-rpg-preview.apk
-          ls -lh dist/
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ecos-de-aurelia-rpg-preview-apk
-          path: dist/ecos-de-aurelia-rpg-preview.apk
-          if-no-files-found: error
-          retention-days: 30
+          cp "$APK_SRC" "dist/${APK_NAME}"
+          APK="dist/${APK_NAME}"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK_ROOT"
+          BUILD_TOOLS="$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)"
+          echo "Build-tools: $BUILD_TOOLS"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee apksigner.txt
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK" | head -n 1)"
+          echo "$BADGING"
+          echo "$BADGING" | grep -F "package: name='${EXPECTED_PACKAGE}'"
+          echo "$BADGING" | grep -F "versionCode='${PREVIEW_VERSION_CODE}'"
+          echo "$BADGING" | grep -F "versionName='${VERSION}'"
+          sha256sum "$APK" | tee "${APK}.sha256"
+          {
+            echo "apk_path=$APK"
+            echo "apk_name=$APK_NAME"
+            echo "version=$VERSION"
+            echo "tag=android-preview-v${VERSION}-code${PREVIEW_VERSION_CODE}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### APK preview validado"
+            echo "- Pacote: ${EXPECTED_PACKAGE}"
+            echo "- versionName: ${VERSION}"
+            echo "- versionCode: ${PREVIEW_VERSION_CODE}"
+            echo "- Arquivo: ${APK_NAME}"
+            echo "- SHA-256: $(cut -d' ' -f1 "${APK}.sha256")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar Release com APK direto
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_PATH: ${{ steps.apk.outputs.apk_path }}
+          APK_NAME: ${{ steps.apk.outputs.apk_name }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          TAG: ${{ steps.apk.outputs.tag }}
+        run: |
+          set -euo pipefail
+          TITLE="Ecos de Aurelia - Android preview v${VERSION} (code ${PREVIEW_VERSION_CODE})"
+          printf '%s\n' \
+            "APK preview direto para instalacao manual (sideload)." \
+            "" \
+            "- Pacote: ${EXPECTED_PACKAGE}" \
+            "- versionName: ${VERSION}" \
+            "- versionCode: ${PREVIEW_VERSION_CODE}" \
+            "- Assinatura: chave preview/debug, validada com apksigner neste workflow." \
+            "- Commit: ${GITHUB_SHA}" \
+            "- SHA-256: $(cut -d' ' -f1 "${APK_PATH}.sha256")" \
+            "" \
+            "Baixe o arquivo ${APK_NAME} abaixo e instale no Android. Se o Android recusar por assinatura diferente, desinstale a versao anterior antes de instalar." \
+            > release-notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" "${APK_PATH}.sha256" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file release-notes.md --prerelease
+          else
+            gh release create "$TAG" "$APK_PATH" "${APK_PATH}.sha256" --target "$GITHUB_SHA" --title "$TITLE" --notes-file release-notes.md --prerelease
+          fi
+          RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${APK_NAME}"
+          echo "Release: $RELEASE_URL"
+          echo "APK direto: $APK_URL"
+          {
+            echo "### Release publicada"
+            echo "- Release: $RELEASE_URL"
+            echo "- APK direto: $APK_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
