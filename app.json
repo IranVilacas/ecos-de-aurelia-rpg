@@ -39,7 +39,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b1026"
       },
-      "versionCode": 3,
+      "versionCode": 4,
       "permissions": []
     },
     "web": {
