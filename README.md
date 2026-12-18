@@ -49,3 +49,14 @@ Após o Almirante, volte a Mira para a décima quarta badalada:
 - Capital Adormecida, Jardim das Horas e Coração de Aurélia
 - Chefe final Rainha do Esquecimento e dois finais conforme sua escolha no Salão dos Nomes
 - Campanha completa: 3 capítulos, 12 cenários, 14 missões, save migrado automaticamente
+
+---
+<!-- marca-iran-vilacas -->
+### ✦ Marca do autor
+
+<p align="center"><img src="https://raw.githubusercontent.com/IranVilacas/IranVilacas/main/assets/marca-iran.jpg" alt="Marca de Iran Vilacas" width="420"></p>
+
+**Iran Vilacas** — Analista de Desenvolvimento Jr. | Sistemas de Informação  
+[GitHub](https://github.com/IranVilacas) · [LinkedIn](https://www.linkedin.com/in/iran-vilacas-0ba99320a/) · Rio das Ostras/RJ, Brasil
+
+> Construído com curiosidade, código e persistência. — **Iran Vilacas**
